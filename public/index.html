@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viblo AI — Video Automation Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f5f0e8;--cream2:#ede6d6;--warm:#1a1209;--warm2:#2d1f0d;
+  --amber:#e8961e;--amber2:#f5b942;--amber3:#c4710a;--rust:#c94a1a;
+  --sage:#3d6b4f;--text:#1a1209;--text2:#5a4a30;--muted:#9a8060;
+  --border:rgba(26,18,9,0.1);--border2:rgba(232,150,30,0.25);
+  --surface:#fff9f0;--card:#fefcf7;
+  --shadow:0 4px 24px rgba(26,18,9,0.08);--shadow-lg:0 20px 60px rgba(26,18,9,0.14);
+  --r:16px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:var(--cream2);}::-webkit-scrollbar-thumb{background:var(--amber);border-radius:2px;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:998;opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:var(--amber);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,background .15s;}
+#cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--amber3);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .1s ease;opacity:.6;}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--amber3),var(--amber),var(--amber2));z-index:2000;width:0;transition:width .1s;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:rgba(245,240,232,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.logo{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:var(--warm);}
+.logo em{color:var(--amber);font-style:normal;}
+nav ul{display:flex;gap:36px;list-style:none;}
+nav a{color:var(--text2);font-size:14px;font-weight:500;text-decoration:none;transition:color .2s;}
+nav a:hover{color:var(--amber3);}
+.nav-pill{background:var(--warm);color:var(--amber2);padding:10px 24px;border-radius:100px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.nav-pill:hover{background:var(--amber3);color:#fff;transform:translateY(-1px);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:140px 48px 80px;text-align:center;background:linear-gradient(160deg,var(--cream) 0%,#f0e8d5 100%);overflow:hidden;position:relative;}
+.hero::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(232,150,30,.12) 0%,transparent 70%);top:-200px;left:50%;transform:translateX(-50%);pointer-events:none;}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(232,150,30,.12);border:1px solid var(--border2);border-radius:100px;padding:6px 16px 6px 10px;font-size:12px;font-weight:600;color:var(--amber3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:32px;animation:rise .7s ease both;}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(52px,9vw,108px);line-height:1.0;letter-spacing:-2px;color:var(--warm);margin-bottom:12px;animation:rise .7s .1s ease both;}
+.hero h1 em{font-style:italic;color:var(--amber3);}
+.hero h1 .lt{font-weight:700;color:var(--text2);}
+.hero-sub{max-width:520px;font-size:17px;color:var(--text2);line-height:1.75;margin:20px auto 44px;animation:rise .7s .2s ease both;}
+.hero-ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:rise .7s .3s ease both;}
+.btn-gold{background:var(--warm);color:var(--amber2);padding:15px 34px;border-radius:100px;border:none;font-weight:600;font-size:15px;cursor:pointer;transition:all .22s;display:flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;}
+.btn-gold:hover{background:var(--amber3);color:#fff;transform:translateY(-2px);box-shadow:0 12px 32px rgba(201,74,26,.25);}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text2);padding:15px 34px;border-radius:100px;font-weight:500;font-size:15px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-ghost:hover{border-color:var(--amber3);color:var(--amber3);}
+
+/* HERO SCREEN */
+.hero-visual{margin-top:64px;position:relative;width:100%;max-width:840px;animation:rise .8s .4s ease both;}
+.screen-wrap{background:var(--warm2);border-radius:20px;padding:14px;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.06);}
+.screen-bar{display:flex;align-items:center;gap:7px;margin-bottom:12px;}
+.sb{width:10px;height:10px;border-radius:50%;}
+.sb.r{background:#ff5f57}.sb.y{background:#febc2e}.sb.g{background:#28c840}
+.screen-content{background:#120c04;border-radius:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;overflow:hidden;min-height:200px;}
+.sc-p{padding:16px;display:flex;flex-direction:column;gap:6px;}
+.sc-p.main{background:#1a1108;}.sc-p.side{background:#160e05;}
+.sc-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.sc-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--amber2);}
+.sc-mini{font-size:10px;color:var(--muted);}
+.sc-title{font-size:12px;font-weight:600;color:var(--cream);margin-top:2px;}
+.sc-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:100px;background:rgba(232,150,30,.2);color:var(--amber2);text-transform:uppercase;margin-top:4px;}
+.sc-bar-wrap{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.sc-bar{height:100%;border-radius:2px;background:var(--amber);transition:width .5s;}
+.sc-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(232,150,30,.15);border-top-color:var(--amber);animation:spin 1s linear infinite;flex-shrink:0;}
+.sc-row{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.sc-status{font-size:10px;color:var(--amber2);}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* STATS */
+.stats-bar{display:flex;justify-content:center;background:var(--warm);flex-wrap:wrap;}
+.stat-item{flex:1;min-width:150px;padding:48px 32px;text-align:center;border-right:1px solid rgba(255,255,255,.06);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:'Playfair Display',serif;font-size:42px;font-weight:900;color:var(--amber2);}
+.stat-lbl{font-size:11px;color:rgba(245,240,232,.35);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;}
+
+/* SECTION HEADER */
+.sh{text-align:center;padding:88px 48px 56px;}
+.sh-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--amber3);margin-bottom:18px;}
+.sh-tag::before,.sh-tag::after{content:'';display:block;width:22px;height:1px;background:var(--amber3);opacity:.5;}
+.sh h2{font-family:'Playfair Display',serif;font-size:clamp(36px,5.5vw,62px);font-weight:900;line-height:1.1;letter-spacing:-1px;color:var(--warm);margin-bottom:18px;}
+.sh h2 em{font-style:italic;color:var(--amber3);}
+.sh p{color:var(--text2);max-width:500px;margin:0 auto;line-height:1.75;font-size:16px;}
+.sh.inv .sh-tag{color:var(--amber2);}.sh.inv .sh-tag::before,.sh.inv .sh-tag::after{background:var(--amber2);}
+.sh.inv h2{color:var(--cream);}.sh.inv h2 em{color:var(--amber2);}.sh.inv p{color:rgba(245,240,232,.45);}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;padding:0 48px 88px;max-width:1200px;margin:0 auto;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:36px 32px;transition:all .28s cubic-bezier(.16,1,.3,1);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .3s;background:linear-gradient(135deg,rgba(232,150,30,.04),transparent);}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:var(--border2);}
+.card:hover::before{opacity:1;}
+.card-n{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:20px;}
+.card-ico{font-size:28px;margin-bottom:16px;}
+.card h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:10px;color:var(--warm);}
+.card p{font-size:14px;color:var(--text2);line-height:1.75;}
+.cbadge{display:inline-block;margin-top:18px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:100px;border:1px solid;}
+.ba{color:var(--amber3);border-color:rgba(232,150,30,.3);}.br{color:var(--rust);border-color:rgba(201,74,26,.3);}.bs{color:var(--sage);border-color:rgba(61,107,79,.3);}
+
+/* STUDIO */
+.studio-section{background:var(--warm);padding:88px 48px;}
+.studio-panel{max-width:860px;margin:0 auto;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;overflow:hidden;}
+.s-header{background:rgba(0,0,0,.2);padding:14px 24px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.06);}
+.s-title{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--amber2);}
+.s-live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:blink 1.2s infinite;margin-left:auto;}
+.s-live-lbl{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:1px;}
+.s-body{padding:28px 28px 0;}
+.tab-row{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;}
+.tab{padding:7px 18px;border-radius:100px;border:1px solid rgba(255,255,255,.1);background:transparent;color:rgba(245,240,232,.4);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif;}
+.tab.on{background:var(--amber);color:var(--warm);border-color:var(--amber);}
+.tab:hover:not(.on){border-color:rgba(232,150,30,.4);color:var(--amber2);}
+.p-row{display:flex;gap:10px;margin-bottom:18px;}
+.p-input{flex:1;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 18px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;outline:none;min-height:56px;transition:border-color .2s;}
+.p-input::placeholder{color:rgba(245,240,232,.25);}.p-input:focus{border-color:rgba(232,150,30,.5);}
+.g-btn{background:var(--amber);color:var(--warm);padding:0 22px;border-radius:12px;border:none;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;font-family:'DM Sans',sans-serif;}
+.g-btn:hover{background:var(--amber2);transform:scale(1.02);}.g-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.out-lbl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(245,240,232,.3);margin-bottom:12px;font-weight:600;}
+#studioOutput{display:none;padding-bottom:28px;}
+.out-content{background:rgba(0,0,0,.18);border-radius:12px;padding:18px 20px;color:rgba(245,240,232,.85);font-size:14px;line-height:1.8;white-space:pre-wrap;max-height:300px;overflow-y:auto;font-family:'DM Mono',monospace;}
+.out-actions{display:flex;gap:8px;margin-top:10px;}
+
+/* ANALYZER */
+.analyzer-section{padding:88px 48px;background:var(--cream2);}
+.url-box{max-width:700px;margin:0 auto;background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:28px;box-shadow:var(--shadow);}
+.url-row{display:flex;gap:10px;margin-bottom:18px;}
+.url-in{flex:1;background:var(--cream);border:1px solid var(--border);border-radius:12px;padding:13px 18px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.url-in:focus{border-color:var(--amber3);}
+.an-btn{background:var(--warm);color:var(--amber2);padding:13px 22px;border-radius:12px;border:none;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+.an-btn:hover{background:var(--amber3);color:#fff;}.an-btn:disabled{opacity:.4;cursor:not-allowed;}
+#ytResult{display:none;}
+.yt-meta{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.yt-thumb{width:140px;flex-shrink:0;}
+.yt-thumb img{width:100%;border-radius:8px;display:block;}
+.yt-thumb-ph{width:140px;height:79px;background:var(--cream2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;}
+.yt-details h4{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--warm);margin-bottom:6px;}
+.yt-details p{font-size:12px;color:var(--text2);line-height:1.6;}
+.yt-stats{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;}
+.yt-stat{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;}
+.yt-stat strong{color:var(--amber3);}
+.clips-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.clip-tile{background:var(--cream2);border:1px solid var(--border);border-radius:10px;padding:12px 10px;cursor:pointer;transition:all .2s;text-align:center;position:relative;}
+.clip-tile:hover{border-color:var(--amber3);transform:translateY(-2px);box-shadow:var(--shadow);}
+.clip-score{position:absolute;top:6px;right:6px;background:var(--amber3);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;font-family:'DM Mono',monospace;}
+.clip-time{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);margin-bottom:4px;}
+.clip-lbl{font-size:11px;font-weight:600;color:var(--warm);}
+.clip-tag{font-size:9px;color:var(--rust);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:3px;}
+
+/* RANKING */
+.ranking-section{padding:88px 48px;background:var(--surface);}
+.rk-demo{max-width:660px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);}
+.rk-head{background:var(--warm);padding:20px 28px;display:flex;align-items:center;gap:12px;}
+.rk-head h4{font-family:'Playfair Display',serif;font-size:16px;color:var(--cream);font-style:italic;flex:1;}
+.ai-pill{background:var(--amber);color:var(--warm);font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:1px;text-transform:uppercase;}
+.rk-row{display:flex;align-items:center;gap:14px;padding:17px 28px;border-bottom:1px solid var(--border);transition:background .15s;cursor:pointer;}
+.rk-row:last-child{border-bottom:none;}
+.rk-row:hover{background:rgba(232,150,30,.04);}
+.rk-n{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;min-width:34px;text-align:center;line-height:1;}
+.rk-n.g1{color:var(--amber)}.rk-n.g2{color:var(--text2)}.rk-n.g3{color:#b45309}.rk-n.gx{color:var(--muted);font-size:18px;}
+.rk-emo{font-size:26px;}.rk-info{flex:1;}
+.rk-name{font-size:14px;font-weight:600;color:var(--warm);margin-bottom:2px;}
+.rk-why{font-size:12px;color:var(--text2);}
+.rk-score{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--amber3);}
+.rk-foot{padding:18px 28px;border-top:1px solid var(--border);}
+.rk-input-row{display:flex;gap:8px;}
+.rk-in{flex:1;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.rk-in:focus{border-color:var(--amber3);}
+.rk-btn{background:var(--warm);color:var(--amber2);padding:11px 20px;border-radius:10px;border:none;font-weight:700;font-size:12px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.rk-btn:hover{background:var(--amber3);color:#fff;}.rk-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* VOICES */
+.voices-section{padding:88px 48px;background:var(--cream2);}
+.voices-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-width:1000px;margin:0 auto;}
+.vc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .22s;}
+.vc:hover{border-color:var(--amber3);transform:translateY(-3px);box-shadow:var(--shadow);}
+.va{width:42px;height:42px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.vi{flex:1;overflow:hidden;}
+.vname{font-size:13px;font-weight:600;color:var(--warm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vstyle{font-size:11px;color:var(--muted);margin-top:1px;}
+.vplay{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--amber3);flex-shrink:0;transition:all .2s;}
+.vc:hover .vplay{background:var(--amber3);color:#fff;border-color:var(--amber3);}
+.vplay.on{background:var(--amber3);color:#fff;border-color:var(--amber3);animation:hb .6s infinite alternate;}
+@keyframes hb{from{transform:scale(1)}to{transform:scale(1.15)}}
+
+/* WORKFLOW */
+.workflow-section{padding:88px 48px;background:var(--surface);}
+.steps{display:flex;flex-wrap:wrap;max-width:1000px;margin:0 auto;}
+.step{flex:1;min-width:200px;padding:40px 32px;border-right:1px solid var(--border);position:relative;}
+.step:last-child{border-right:none;}
+.step-n{font-family:'Playfair Display',serif;font-size:64px;font-weight:900;color:rgba(232,150,30,.08);position:absolute;top:16px;right:16px;line-height:1;}
+.step-ico{font-size:32px;margin-bottom:16px;}
+.step h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--warm);margin-bottom:8px;}
+.step p{font-size:13px;color:var(--text2);line-height:1.75;}
+
+/* BRAND KIT */
+.brand-section{padding:88px 48px;background:var(--cream2);}
+.brand-box{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);}
+.btabs-bar{display:flex;border-bottom:1px solid var(--border);padding:0 24px;}
+.btab{padding:16px 0;margin-right:24px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.btab.on{border-bottom-color:var(--amber3);color:var(--warm);}
+.brand-body{padding:24px;}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.sw{width:46px;height:46px;border-radius:10px;cursor:pointer;transition:transform .2s,box-shadow .2s;border:2px solid transparent;}
+.sw:hover{transform:scale(1.1);box-shadow:0 6px 20px rgba(0,0,0,.12);}
+.sw.sel{border-color:var(--warm);}
+.theme-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.tchip{padding:7px 16px;border-radius:100px;border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;background:var(--cream);color:var(--text2);transition:all .2s;}
+.tchip.on,.tchip:hover{background:var(--warm);color:var(--amber2);border-color:var(--warm);}
+
+/* PUBLISH */
+.publish-section{padding:88px 48px;background:var(--warm2);}
+.pub-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;max-width:900px;margin:0 auto;}
+.pub-step{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:24px 20px;text-align:center;min-width:128px;transition:all .22s;cursor:pointer;}
+.pub-step:hover{border-color:rgba(232,150,30,.5);background:rgba(232,150,30,.07);transform:translateY(-4px);}
+.p-ico{font-size:30px;margin-bottom:10px;}
+.pub-step h5{font-size:13px;font-weight:600;color:var(--cream);margin-bottom:4px;}
+.pub-step p{font-size:11px;color:rgba(245,240,232,.3);}
+.pub-arrow{font-size:18px;color:rgba(232,150,30,.35);padding:0 4px;}
+
+/* PRICING */
+.pricing-section{padding:88px 48px;background:var(--warm);}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:20px;max-width:960px;margin:0 auto;}
+.pc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:36px 32px;position:relative;overflow:hidden;transition:all .28s;}
+.pc:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.4);}
+.pc.hot{border-color:var(--amber);background:rgba(232,150,30,.08);}
+.hot-lbl{position:absolute;top:0;right:0;background:var(--amber);color:var(--warm);font-size:9px;font-weight:900;letter-spacing:2px;padding:6px 16px;text-transform:uppercase;border-bottom-left-radius:12px;}
+.plan-tier{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,240,232,.3);margin-bottom:14px;}
+.plan-price{font-family:'Playfair Display',serif;font-size:52px;font-weight:900;color:var(--cream);margin-bottom:4px;line-height:1;}
+.plan-price sup{font-size:22px;vertical-align:top;margin-top:12px;display:inline-block;}
+.plan-price sub{font-size:16px;color:rgba(245,240,232,.4);font-family:'DM Sans',sans-serif;font-weight:400;}
+.plan-desc{font-size:13px;color:rgba(245,240,232,.4);margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.07);}
+.plan-feats{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.plan-feats li{font-size:13px;color:rgba(245,240,232,.7);display:flex;align-items:flex-start;gap:8px;}
+.plan-feats li .ok{color:var(--amber2);flex-shrink:0;}
+.plan-feats li.no{opacity:.3;}
+.plan-cta{width:100%;padding:13px;border-radius:100px;font-weight:600;font-size:14px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;background:transparent;border:1.5px solid rgba(255,255,255,.15);color:var(--cream);}
+.plan-cta:hover{background:var(--amber3);border-color:var(--amber3);color:#fff;}
+.plan-cta.hcta{background:var(--amber);border-color:var(--amber);color:var(--warm);}
+.plan-cta.hcta:hover{background:var(--amber2);}
+.cmp-wrap{overflow-x:auto;max-width:840px;margin:40px auto 0;}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;}
+.cmp th{padding:12px 20px;text-align:center;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(245,240,232,.3);font-weight:600;border-bottom:1px solid rgba(255,255,255,.07);}
+.cmp th:first-child{text-align:left;}
+.cmp td{padding:12px 20px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);color:rgba(245,240,232,.6);}
+.cmp td:first-child{text-align:left;color:rgba(245,240,232,.8);}
+.cmp td.y{color:var(--amber2)}.cmp td.n{opacity:.2}.cmp td.hl{color:var(--amber2);font-weight:700;}
+.cmp tr:hover td{background:rgba(255,255,255,.02);}
+
+/* FOOTER */
+footer{background:var(--warm);padding:72px 48px 32px;border-top:1px solid rgba(255,255,255,.06);}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:56px;}
+.fb .logo{font-size:22px;display:block;margin-bottom:14px;}
+.fb p{font-size:13px;color:rgba(245,240,232,.35);line-height:1.75;max-width:240px;}
+footer h6{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(245,240,232,.22);margin-bottom:16px;}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+footer ul li a{font-size:13px;color:rgba(245,240,232,.4);text-decoration:none;transition:color .2s;}
+footer ul li a:hover{color:var(--amber2);}
+.foot-bot{border-top:1px solid rgba(255,255,255,.06);padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.foot-bot p{font-size:12px;color:rgba(245,240,232,.2);}
+.socials{display:flex;gap:10px;}
+.soc{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:13px;text-decoration:none;color:rgba(245,240,232,.5);transition:all .2s;}
+.soc:hover{background:rgba(232,150,30,.15);border-color:rgba(232,150,30,.4);color:var(--amber2);}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(26,18,9,.78);backdrop-filter:blur(12px);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-bg.open{opacity:1;pointer-events:all;}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:44px;max-width:480px;width:90%;transform:translateY(20px);transition:transform .3s;position:relative;box-shadow:var(--shadow-lg);}
+.modal-bg.open .modal-box{transform:translateY(0);}
+.modal-close{position:absolute;top:16px;right:20px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);}
+.modal-box h3{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--warm);margin-bottom:8px;}
+.modal-box p{font-size:14px;color:var(--text2);margin-bottom:24px;}
+.mf{margin-bottom:16px;}
+.mf label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:block;}
+.mf input,.mf select{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;appearance:none;}
+.mf input:focus,.mf select:focus{border-color:var(--amber3);}
+.m-sub{width:100%;padding:14px;background:var(--warm);color:var(--amber2);border:none;border-radius:100px;font-weight:700;font-size:15px;cursor:pointer;margin-top:6px;transition:all .22s;font-family:'DM Sans',sans-serif;}
+.m-sub:hover{background:var(--amber3);color:#fff;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--warm);border:1px solid rgba(232,150,30,.3);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:12px;z-index:3000;transform:translateY(70px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);max-width:320px;box-shadow:0 12px 40px rgba(0,0,0,.3);}
+.toast.show{transform:translateY(0);opacity:1;}
+.t-ico{font-size:18px;}.t-txt{font-size:13px;font-weight:500;color:var(--cream);line-height:1.4;}
+
+/* LOADER */
+.loader{display:none;align-items:center;justify-content:center;padding:18px;gap:10px;}
+.loader.show{display:flex;}
+.spin-sm{width:16px;height:16px;border-radius:50%;border:2px solid rgba(232,150,30,.2);border-top-color:var(--amber);animation:spin 0.9s linear infinite;}
+.loader-txt{font-size:13px;color:var(--amber3);}
+
+/* ANIMS */
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade{opacity:0;transform:translateY(26px);transition:all .65s cubic-bezier(.16,1,.3,1);}
+.fade.in{opacity:1;transform:translateY(0);}
+
+/* ERROR banner */
+.api-error{background:rgba(201,74,26,.1);border:1px solid rgba(201,74,26,.3);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--rust);margin-top:10px;display:none;}
+.api-error.show{display:block;}
+
+@media(max-width:768px){
+  nav ul{display:none;}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:32px;}
+  .steps{flex-direction:column;}
+  .step{border-right:none;border-bottom:1px solid var(--border);}
+  .clips-row{grid-template-columns:1fr 1fr;}
+  .cards{padding:0 20px 60px;}
+  .sh{padding:60px 24px 40px;}
+  nav{padding:16px 24px;}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div><div id="cur-ring"></div><div id="prog"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="t-ico" id="tIco">✓</span><span class="t-txt" id="tTxt">Done!</span></div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Start Creating</h3>
+    <p>Join 50,000+ creators automating their content with Viblo AI.</p>
+    <div class="mf"><label>Full Name</label><input id="mName" placeholder="Your name"></div>
+    <div class="mf"><label>Email</label><input id="mEmail" type="email" placeholder="you@example.com"></div>
+    <div class="mf"><label>Plan</label>
+      <select id="mPlan">
+        <option>Starter — $29/mo</option>
+        <option selected>Creator — $79/mo</option>
+        <option>Business — $199/mo</option>
+      </select>
+    </div>
+    <button class="m-sub" onclick="handleSignup()">Create Account →</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Viblo<em>.</em>AI</div>
+  <ul>
+    <li><a href="#studio">Studio</a></li>
+    <li><a href="#analyzer">Clip AI</a></li>
+    <li><a href="#ranking">Rankings</a></li>
+    <li><a href="#voices">Voices</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <button class="nav-pill" onclick="openModal()">Start Free Trial</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-chip"><span class="chip-dot"></span>AI Video Platform · Powered by GPT-4o</div>
+  <h1><span class="lt">Automate Your</span><br><em>Video Empire</em></h1>
+  <p class="hero-sub">From raw idea to viral-ready short in minutes. AI clipping, voice cloning, auto-ranking, bulk creation — one platform, zero fluff.</p>
+  <div class="hero-ctas">
+    <button class="btn-gold" onclick="openModal()">🚀 Start Free — No Card</button>
+    <button class="btn-ghost" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">See Live Studio ↓</button>
+  </div>
+  <div class="hero-visual">
+    <div class="screen-wrap">
+      <div class="screen-bar">
+        <div class="sb r"></div><div class="sb y"></div><div class="sb g"></div>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-left:8px;letter-spacing:1px;">viblo.ai / studio</span>
+      </div>
+      <div class="screen-content">
+        <div class="sc-p main">
+          <div class="sc-lbl">Active Project</div>
+          <div class="sc-title">Top 10 Budget Monitors</div>
+          <div class="sc-row"><div class="sc-spin"></div><div class="sc-status" id="heroSt">Rendering B-roll...</div></div>
+          <div style="margin-top:auto;">
+            <div class="sc-lbl" style="margin-bottom:4px;">Progress</div>
+            <div class="sc-bar-wrap"><div class="sc-bar" id="heroBar" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="sc-p side">
+          <div class="sc-lbl">This Month</div>
+          <div class="sc-val" id="vidCnt">247</div>
+          <div class="sc-mini">Videos Created</div>
+          <div style="margin-top:10px;"><div class="sc-lbl">Virality Score</div><div class="sc-val" style="color:var(--amber2);">94.2</div></div>
+          <div class="sc-badge">🔥 Trending</div>
+        </div>
+        <div class="sc-p side">
+          <div class="sc-lbl">Voices Ready</div>
+          <div class="sc-val">35+</div>
+          <div class="sc-mini">ElevenLabs</div>
+          <div style="margin-top:10px;"><div class="sc-lbl">Render Mode</div><div style="font-size:12px;color:var(--amber2);font-weight:600;">Cinematic</div></div>
+          <div class="sc-badge">⚡ Priority</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num fade" data-count="50000">0</div><div class="stat-lbl">Active Creators</div></div>
+  <div class="stat-item"><div class="stat-num fade" data-count="2400000">0</div><div class="stat-lbl">Videos Generated</div></div>
+  <div class="stat-item"><div class="stat-num fade" data-count="35">0</div><div class="stat-lbl">AI Voices</div></div>
+  <div class="stat-item"><div class="stat-num fade" data-count="99">0</div><div class="stat-lbl">Satisfaction %</div></div>
+</div>
+
+<!-- FEATURES -->
+<section style="background:var(--surface);padding-bottom:4px;">
+  <div class="sh fade">
+    <div class="sh-tag">Core Engine</div>
+    <h2>Three Render Modes,<br><em>One Platform</em></h2>
+    <p>Choose the right rendering tier — from instant drafts to cinema-grade productions.</p>
+  </div>
+  <div class="cards">
+    <div class="card fade"><div class="card-n">01 / Fast Mode</div><div class="card-ico">⚡</div><h3>Lightning Fast</h3><p>Complete short-form videos in under 60 seconds. Built for daily posting and bulk content pipelines. Available on all plans.</p><span class="cbadge ba">All Plans</span></div>
+    <div class="card fade"><div class="card-n">02 / Pro Mode</div><div class="card-ico">🎯</div><h3>Pro Quality</h3><p>Advanced scene composition, emotion-aware narration, dynamic B-roll. For growing channels and brand storytelling.</p><span class="cbadge br">Creator+</span></div>
+    <div class="card fade"><div class="card-n">03 / Cinematic</div><div class="card-ico">🎬</div><h3>Cinematic Mode</h3><p>Full AI cinematography — dramatic transitions, motion graphics, priority render queue. The ultimate quality tier.</p><span class="cbadge bs">Business Only</span></div>
+    <div class="card fade"><div class="card-n">04 / Templates</div><div class="card-ico">📱</div><h3>Niche Templates</h3><p>YouTube Shorts 9:16, TikTok trending hooks, Instagram Reels, Story Shorts for narrative multi-episode content.</p><span class="cbadge ba">All Plans</span></div>
+    <div class="card fade"><div class="card-n">05 / Bulk</div><div class="card-ico">📦</div><h3>Bulk Creation</h3><p>Turn a topic list into 200 fully-rendered videos in one click. Ideal for theme pages and agencies.</p><span class="cbadge bs">Business Only</span></div>
+    <div class="card fade"><div class="card-n">06 / Pipeline</div><div class="card-ico">🔄</div><h3>One-Click Pipeline</h3><p>Paste idea → AI generates script, selects B-roll, assigns voice, syncs captions, picks music, and publishes.</p><span class="cbadge br">Creator+</span></div>
+  </div>
+</section>
+
+<!-- STUDIO -->
+<section class="studio-section" id="studio">
+  <div class="sh inv fade">
+    <div class="sh-tag">AI Studio</div>
+    <h2>Live <em>Creation</em> Studio</h2>
+    <p>Powered by GPT-4o. Type a topic and get real AI-generated scripts, rankings, clip strategies, and thumbnail concepts instantly.</p>
+  </div>
+  <div class="studio-panel fade">
+    <div class="s-header">
+      <div class="s-title">VIBLO AI STUDIO</div>
+      <div class="s-live-dot"></div><div class="s-live-lbl">LIVE ENGINE</div>
+    </div>
+    <div class="s-body">
+      <div class="tab-row" id="studioTabs">
+        <button class="tab on" onclick="switchTab(this,'script')">📝 Script</button>
+        <button class="tab" onclick="switchTab(this,'ranking')">🏆 Ranking</button>
+        <button class="tab" onclick="switchTab(this,'clips')">✂️ Clip Strategy</button>
+        <button class="tab" onclick="switchTab(this,'thumbnail')">🖼 Thumbnail</button>
+      </div>
+      <div class="p-row">
+        <textarea class="p-input" id="studioPrompt" placeholder="Enter your video topic or idea...">Top 10 budget gaming monitors ranked in 2025</textarea>
+        <button class="g-btn" id="genBtn" onclick="generateStudio()">Generate ✦</button>
+      </div>
+      <div class="loader" id="studioLoad"><div class="spin-sm"></div><span class="loader-txt" id="loadMsg">Calling AI engine...</span></div>
+      <div class="api-error" id="studioErr"></div>
+      <div id="studioOutput">
+        <div class="out-lbl" id="outLbl">Generated Output</div>
+        <div class="out-content" id="outContent"></div>
+        <div class="out-actions">
+          <button class="tab" onclick="copyOut()" style="font-size:11px;">📋 Copy</button>
+          <button class="tab" onclick="showToast('Loaded into timeline!','🎬')" style="font-size:11px;">▶ Use in Project</button>
+          <button class="tab" onclick="generateStudio()" style="font-size:11px;">🔄 Regenerate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- YOUTUBE ANALYZER -->
+<section class="analyzer-section" id="analyzer">
+  <div class="sh fade">
+    <div class="sh-tag">Auto-Clipping</div>
+    <h2>Analyze Any <em>YouTube</em> Video</h2>
+    <p>Paste any YouTube URL — fetch real video data and AI identifies the best viral clip moments automatically.</p>
+  </div>
+  <div class="url-box fade">
+    <div class="url-row">
+      <input class="url-in" id="ytUrl" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+      <button class="an-btn" id="anBtn" onclick="analyzeYT()">Analyze →</button>
+    </div>
+    <div class="loader" id="ytLoad"><div class="spin-sm"></div><span class="loader-txt">Fetching from YouTube API...</span></div>
+    <div class="api-error" id="ytErr"></div>
+    <div id="ytResult">
+      <div class="yt-meta">
+        <div class="yt-thumb" id="ytThumb"><div class="yt-thumb-ph">▶</div></div>
+        <div class="yt-details">
+          <h4 id="ytTitle">—</h4>
+          <p id="ytDesc"></p>
+          <div class="yt-stats">
+            <div class="yt-stat">Views: <strong id="ytViews">—</strong></div>
+            <div class="yt-stat">Likes: <strong id="ytLikes">—</strong></div>
+            <div class="yt-stat">Duration: <strong id="ytDur">—</strong></div>
+            <div class="yt-stat">Channel: <strong id="ytCh">—</strong></div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600;">AI-Detected Viral Moments</div>
+      <div class="clips-row" id="clipsOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- RANKING TOOL -->
+<section class="ranking-section" id="ranking">
+  <div class="sh fade">
+    <div class="sh-tag">The Secret Sauce</div>
+    <h2>AI <em>Video</em> Ranking Tool</h2>
+    <p>Generate "Top List" viral videos. AI ranks anything with scores, reasons, and dramatic reveals that dominate social media.</p>
+  </div>
+  <div class="rk-demo fade">
+    <div class="rk-head">
+      <h4 id="rkTitle">Top 5 Budget Gaming Monitors</h4>
+      <div class="ai-pill">AI Ranked</div>
+    </div>
+    <div id="rkList"></div>
+    <div class="rk-foot">
+      <div class="rk-input-row">
+        <input class="rk-in" id="rkInput" placeholder="e.g. Best coding laptops under $1000" value="Top 5 budget gaming monitors">
+        <button class="rk-btn" id="rkBtn" onclick="generateRanking()">Rank It ✦</button>
+      </div>
+      <div class="loader" id="rkLoad" style="margin-top:8px;"><div class="spin-sm"></div><span class="loader-txt">AI is ranking...</span></div>
+      <div class="api-error" id="rkErr"></div>
+    </div>
+  </div>
+</section>
+
+<!-- VOICES -->
+<section class="voices-section" id="voices">
+  <div class="sh fade">
+    <div class="sh-tag">Voice Intelligence</div>
+    <h2>35+ AI Voices via <em>ElevenLabs</em></h2>
+    <p>Ultra-realistic voice synthesis. Click any voice to hear a real preview. Clone your own voice from a 30-second sample.</p>
+  </div>
+  <div class="voices-grid fade" id="voicesGrid"></div>
+  <div class="loader" id="voicesLoad" style="margin-top:24px;justify-content:center;"><div class="spin-sm"></div><span class="loader-txt">Loading voices from ElevenLabs...</span></div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="workflow-section">
+  <div class="sh fade"><div class="sh-tag">Workflow</div><h2>From Idea to <em>Published</em><br>in 4 Steps</h2></div>
+  <div class="steps fade">
+    <div class="step"><div class="step-n">1</div><div class="step-ico">💡</div><h3>Input Idea</h3><p>Type a topic, paste a script, or drop a YouTube URL. Any format works instantly.</p></div>
+    <div class="step"><div class="step-n">2</div><div class="step-ico">🤖</div><h3>AI Processes</h3><p>GPT-4o generates script, selects B-roll, assigns voice, syncs captions, picks music — fully automated.</p></div>
+    <div class="step"><div class="step-n">3</div><div class="step-ico">✂️</div><h3>Edit & Refine</h3><p>Timeline editor for precision trimming, reordering, and polishing before final export.</p></div>
+    <div class="step"><div class="step-n">4</div><div class="step-ico">🚀</div><h3>Publish</h3><p>One click to YouTube, TikTok, Instagram Reels, and more simultaneously.</p></div>
+  </div>
+</section>
+
+<!-- BRAND KIT -->
+<section class="brand-section">
+  <div class="sh fade"><div class="sh-tag">Brand Kits</div><h2>Consistent Brand,<br><em>Zero Effort</em></h2><p>Save fonts, colors, logos, and style presets. Apply your brand to every video with one click.</p></div>
+  <div class="brand-box fade">
+    <div class="btabs-bar">
+      <div class="btab on" onclick="setBrand(this,'colors')">🎨 Colors</div>
+      <div class="btab" onclick="setBrand(this,'fonts')">✍️ Fonts</div>
+      <div class="btab" onclick="setBrand(this,'logos')">🏷 Logos</div>
+    </div>
+    <div class="brand-body" id="brandBody">
+      <div class="swatches">
+        <div class="sw sel" style="background:#e8961e" onclick="pickSwatch(this,'#e8961e')"></div>
+        <div class="sw" style="background:#c94a1a" onclick="pickSwatch(this,'#c94a1a')"></div>
+        <div class="sw" style="background:#3d6b4f" onclick="pickSwatch(this,'#3d6b4f')"></div>
+        <div class="sw" style="background:#1a1209" onclick="pickSwatch(this,'#1a1209')"></div>
+        <div class="sw" style="background:#4f46e5" onclick="pickSwatch(this,'#4f46e5')"></div>
+        <div class="sw" style="background:#be185d" onclick="pickSwatch(this,'#be185d')"></div>
+        <div class="sw" style="background:#0f766e" onclick="pickSwatch(this,'#0f766e')"></div>
+        <div class="sw" style="background:#374151" onclick="pickSwatch(this,'#374151')"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin:14px 0 10px;font-weight:500;">Theme Presets</div>
+      <div class="theme-chips">
+        <div class="tchip on" onclick="pickTheme(this,'Warm Gold')">Warm Gold</div>
+        <div class="tchip" onclick="pickTheme(this,'Dark Pro')">Dark Pro</div>
+        <div class="tchip" onclick="pickTheme(this,'Neon Cyber')">Neon Cyber</div>
+        <div class="tchip" onclick="pickTheme(this,'Minimal')">Minimal</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PUBLISH -->
+<section class="publish-section">
+  <div class="sh inv fade"><div class="sh-tag">Publishing</div><h2>One Click,<br><em>Every Platform</em></h2><p>Schedule, publish, and track performance across all platforms without leaving Viblo AI.</p></div>
+  <div class="pub-flow fade">
+    <div class="pub-step" onclick="showToast('Video ready!','🎬')"><div class="p-ico">🎬</div><h5>Your Video</h5><p>Render complete</p></div>
+    <div class="pub-arrow">→</div>
+    <div class="pub-step" onclick="showToast('Published to YouTube!','▶️')"><div class="p-ico">▶️</div><h5>YouTube</h5><p>Auto title & tags</p></div>
+    <div class="pub-arrow">→</div>
+    <div class="pub-step" onclick="showToast('Published to TikTok!','🎵')"><div class="p-ico">🎵</div><h5>TikTok</h5><p>Format optimized</p></div>
+    <div class="pub-arrow">→</div>
+    <div class="pub-step" onclick="showToast('Published to Instagram!','📸')"><div class="p-ico">📸</div><h5>Instagram</h5><p>Reels + Stories</p></div>
+    <div class="pub-arrow">→</div>
+    <div class="pub-step" onclick="showToast('Analytics live!','📊')"><div class="p-ico">📊</div><h5>Analytics</h5><p>All channels</p></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div class="sh inv fade"><div class="sh-tag">Plans</div><h2>Scale Your Content,<br><em>Choose Your Plan</em></h2><p>All plans include core AI engine. Unlock more videos, voices, and power as you grow.</p></div>
+  <div class="pricing-grid fade">
+    <div class="pc">
+      <div class="plan-tier">Starter</div><div class="plan-price"><sup>$</sup>29<sub>/mo</sub></div>
+      <div class="plan-desc">Perfect for solo creators</div>
+      <ul class="plan-feats">
+        <li><span class="ok">✦</span> 30 videos/month</li><li><span class="ok">✦</span> Fast Mode rendering</li>
+        <li><span class="ok">✦</span> 500 AI credits</li><li><span class="ok">✦</span> 10 AI Voices</li>
+        <li><span class="ok">✦</span> Auto-captions</li><li><span class="ok">✦</span> YouTube Shorts</li>
+        <li class="no"><span class="ok">✕</span> Voice cloning</li><li class="no"><span class="ok">✕</span> Cinematic mode</li>
+        <li class="no"><span class="ok">✕</span> Priority rendering</li>
+      </ul>
+      <button class="plan-cta" onclick="openModal()">Get Started →</button>
+    </div>
+    <div class="pc hot">
+      <div class="hot-lbl">Popular</div><div class="plan-tier">Creator</div>
+      <div class="plan-price"><sup>$</sup>79<sub>/mo</sub></div>
+      <div class="plan-desc">For full-time creators & brands</div>
+      <ul class="plan-feats">
+        <li><span class="ok">✦</span> 90 videos/month</li><li><span class="ok">✦</span> Fast + Pro Mode</li>
+        <li><span class="ok">✦</span> 2,000 AI credits</li><li><span class="ok">✦</span> 35+ AI Voices</li>
+        <li><span class="ok">✦</span> Voice Cloning</li><li><span class="ok">✦</span> Video Ranking Tool</li>
+        <li><span class="ok">✦</span> Brand Kit (3 kits)</li><li><span class="ok">✦</span> All templates</li>
+        <li class="no"><span class="ok">✕</span> Priority rendering</li>
+      </ul>
+      <button class="plan-cta hcta" onclick="openModal()">Most Popular →</button>
+    </div>
+    <div class="pc">
+      <div class="plan-tier">Business</div><div class="plan-price"><sup>$</sup>199<sub>/mo</sub></div>
+      <div class="plan-desc">Agencies & serious scaling</div>
+      <ul class="plan-feats">
+        <li><span class="ok">✦</span> 200 videos/month</li><li><span class="ok">✦</span> All Modes + Cinematic</li>
+        <li><span class="ok">✦</span> Unlimited AI credits</li><li><span class="ok">✦</span> Custom voice cloning</li>
+        <li><span class="ok">✦</span> Priority render queue</li><li><span class="ok">✦</span> Unlimited Brand Kits</li>
+        <li><span class="ok">✦</span> API access</li><li><span class="ok">✦</span> Multi-seat collab</li>
+        <li><span class="ok">✦</span> Dedicated support</li>
+      </ul>
+      <button class="plan-cta" onclick="openModal()">Go Business →</button>
+    </div>
+  </div>
+  <div class="cmp-wrap fade">
+    <table class="cmp">
+      <thead><tr><th>Feature</th><th>Starter</th><th>Creator</th><th>Business</th></tr></thead>
+      <tbody>
+        <tr><td>Videos/month</td><td>30</td><td>90</td><td class="hl">200</td></tr>
+        <tr><td>AI Credits</td><td>500</td><td>2,000</td><td class="hl">Unlimited</td></tr>
+        <tr><td>Render Modes</td><td>Fast</td><td>Fast+Pro</td><td class="hl">All + Cinematic</td></tr>
+        <tr><td>AI Voices</td><td>10</td><td>35+</td><td class="hl">35+ + Custom</td></tr>
+        <tr><td>Voice Cloning</td><td class="n">✕</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Ranking Tool</td><td class="n">✕</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Auto-Clipping</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Brand Kits</td><td>1</td><td>3</td><td class="hl">Unlimited</td></tr>
+        <tr><td>Priority Queue</td><td class="n">✕</td><td class="n">✕</td><td class="y">✓</td></tr>
+        <tr><td>API Access</td><td class="n">✕</td><td class="n">✕</td><td class="y">✓</td></tr>
+        <tr><td>Multi-Platform Publish</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-grid">
+    <div class="fb"><span class="logo">Viblo<em>.</em>AI</span><p>The world's most advanced AI video automation platform. From idea to viral video in minutes — powered by GPT-4o & ElevenLabs.</p></div>
+    <div><h6>Product</h6><ul><li><a href="#">Features</a></li><li><a href="#">Pricing</a></li><li><a href="#">AI Voices</a></li><li><a href="#">Templates</a></li><li><a href="#">API Docs</a></li></ul></div>
+    <div><h6>Tools</h6><ul><li><a href="#">Script Writer</a></li><li><a href="#">Video Ranking</a></li><li><a href="#">Auto-Clipping</a></li><li><a href="#">Voice Cloning</a></li><li><a href="#">Brand Kit</a></li></ul></div>
+    <div><h6>Company</h6><ul><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
+  </div>
+  <div class="foot-bot">
+    <p>© 2025 Viblo AI. Powered by GPT-4o & ElevenLabs.</p>
+    <div class="socials"><a class="soc" href="#">𝕏</a><a class="soc" href="#">▶</a><a class="soc" href="#">◉</a><a class="soc" href="#">♪</a></div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONFIG — points to your Railway backend
+// After deploying, replace with your Railway URL
+// ═══════════════════════════════════════════════════════
+const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:3000'
+  : '';  // empty = same origin (works when frontend is served by Railway backend)
+
+// ─── CURSOR ───
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let cx=0,cy=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;cur.style.left=cx+'px';cur.style.top=cy+'px';});
+(function aR(){rx+=(cx-rx)*0.12;ry+=(cy-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(aR);})();
+document.querySelectorAll('button,a,.card,.vc,.rk-row,.clip-tile,.pub-step').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='16px';cur.style.height='16px';ring.style.width='48px';ring.style.height='48px';ring.style.borderColor='var(--rust)';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='10px';cur.style.height='10px';ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='var(--amber3)';});
+});
+
+// ─── SCROLL PROGRESS ───
+window.addEventListener('scroll',()=>{document.getElementById('prog').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';});
+
+// ─── INTERSECTION OBSERVER ───
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');}),{threshold:0.1});
+document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+
+// ─── COUNTER ANIMATION ───
+const cio=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target,t=parseInt(el.dataset.count);
+    let c=0;const step=t/70;
+    const timer=setInterval(()=>{
+      c+=step;if(c>=t){c=t;clearInterval(timer);}
+      let d=Math.round(c);
+      if(t>=1e6)d=(c/1e6).toFixed(1)+'M';else if(t>=1e3)d=(c/1e3).toFixed(0)+'K';
+      el.textContent=d+(t===99?'%':'');el.classList.add('in');
+    },18);cio.unobserve(el);
+  });
+},{threshold:0.3});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+
+// ─── HERO ANIMATION ───
+const heroSts=['Rendering B-roll...','Cloning voice...','Writing script...','Detecting viral moments...','Generating thumbnail...','Publishing to TikTok...'];
+let hsi=0,hpct=0;
+setInterval(()=>{
+  hsi=(hsi+1)%heroSts.length;
+  document.getElementById('heroSt').textContent=heroSts[hsi];
+  hpct=(hpct+Math.random()*15+5)%100;
+  document.getElementById('heroBar').style.width=hpct+'%';
+  const v=parseInt(document.getElementById('vidCnt').textContent)||247;
+  if(Math.random()>0.6)document.getElementById('vidCnt').textContent=v+Math.floor(Math.random()*2+1);
+},2000);
+
+// ─── TOAST ───
+function showToast(msg,ico='✓'){
+  const t=document.getElementById('toast');
+  document.getElementById('tIco').textContent=ico;
+  document.getElementById('tTxt').textContent=msg;
+  t.classList.add('show');clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.add('show');}
+function hideErr(id){document.getElementById(id).classList.remove('show');}
+
+// ─── MODAL ───
+function openModal(){document.getElementById('modalBg').classList.add('open');}
+function closeModal(){document.getElementById('modalBg').classList.remove('open');}
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+function handleSignup(){
+  const n=document.getElementById('mName').value.trim(),em=document.getElementById('mEmail').value.trim();
+  if(!n||!em){showToast('Please fill all fields.','⚠️');return;}
+  closeModal();showToast(`Welcome, ${n.split(' ')[0]}! Check your email.`,'🎉');
+}
+
+// ═══════════════════════════════════════════════════════
+// STUDIO — calls /api/openai on Railway backend
+// ═══════════════════════════════════════════════════════
+let activeTab='script';
+const tabPrompts={
+  script:'Top 10 budget gaming monitors ranked in 2025',
+  ranking:'Top 5 programming languages for beginners in 2025',
+  clips:'Gaming monitor review video, 20 minutes long, covers 5 different monitors',
+  thumbnail:'Top 10 Budget Gaming Monitors 2025 — best value picks'
+};
+const tabLabels={script:'Generated Script',ranking:'AI Ranking List',clips:'Viral Clip Strategy',thumbnail:'Thumbnail Design Prompt'};
+
+function switchTab(btn,tab){
+  document.querySelectorAll('#studioTabs .tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');activeTab=tab;
+  document.getElementById('studioOutput').style.display='none';
+  document.getElementById('studioLoad').classList.remove('show');
+  hideErr('studioErr');
+  document.getElementById('studioPrompt').value=tabPrompts[tab];
+}
+
+async function generateStudio(){
+  const prompt=document.getElementById('studioPrompt').value.trim();
+  if(!prompt){showToast('Enter a topic first.','⚠️');return;}
+  const btn=document.getElementById('genBtn');
+  btn.disabled=true;btn.textContent='Generating...';
+  document.getElementById('studioOutput').style.display='none';
+  document.getElementById('studioLoad').classList.add('show');
+  hideErr('studioErr');
+
+  const loadMsgs=['Calling AI engine...','Crafting your content...','Almost ready...','Finalizing output...'];
+  let mi=0;
+  const mT=setInterval(()=>{mi=(mi+1)%loadMsgs.length;document.getElementById('loadMsg').textContent=loadMsgs[mi];},1400);
+
+  try{
+    const res=await fetch(`${API}/api/openai`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({mode:activeTab,prompt})
+    });
+    const data=await res.json();
+    if(!res.ok||data.error){showErr('studioErr',data.error||'AI generation failed.');throw new Error(data.error);}
+    document.getElementById('outLbl').textContent=tabLabels[activeTab];
+    document.getElementById('outContent').textContent=data.text;
+    document.getElementById('studioOutput').style.display='block';
+    showToast('Content generated!','✦');
+  }catch(err){
+    if(!document.getElementById('studioErr').classList.contains('show'))
+      showErr('studioErr','Could not reach the AI engine. Make sure the backend is running.');
+  }
+  clearInterval(mT);
+  document.getElementById('studioLoad').classList.remove('show');
+  btn.disabled=false;btn.textContent='Generate ✦';
+}
+
+function copyOut(){
+  navigator.clipboard.writeText(document.getElementById('outContent').textContent)
+    .then(()=>showToast('Copied!','📋')).catch(()=>showToast('Copy failed','⚠️'));
+}
+
+// ═══════════════════════════════════════════════════════
+// YOUTUBE ANALYZER — calls /api/youtube on Railway backend
+// ═══════════════════════════════════════════════════════
+function extractVid(url){
+  const m=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+function fmtN(n){if(!n)return '—';n=parseInt(n);if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return n.toLocaleString();}
+function fmtDur(iso){
+  if(!iso)return '—';
+  const m=iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);if(!m)return iso;
+  const h=parseInt(m[1]||0),mi=parseInt(m[2]||0),s=parseInt(m[3]||0);
+  return h?`${h}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${mi}:${String(s).padStart(2,'0')}`;
+}
+function durToSec(iso){const m=iso?iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/):null;if(!m)return 300;return(parseInt(m[1]||0)*3600)+(parseInt(m[2]||0)*60)+parseInt(m[3]||0);}
+function fmtSec(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+
+function makeClips(durISO){
+  const total=Math.max(durToSec(durISO),60);
+  const labels=['🔥 Hook Opener','😮 Shocking Reveal','💡 Key Insight','🎯 Quotable Moment','🚀 Climax Point','😂 Engagement Peak'];
+  const vtags=['VIRAL','HOT','TOP','TRENDING','PEAK','GOLD'];
+  const scores=[94,89,83,78,73,68];
+  return Array.from({length:Math.min(6,Math.floor(total/20))},(_, i)=>{
+    const start=Math.floor(Math.random()*(total-30));
+    const dur=Math.floor(Math.random()*25)+12;
+    return{start:fmtSec(start),end:fmtSec(Math.min(start+dur,total)),label:labels[i],tag:vtags[i],score:scores[i]};
+  });
+}
+
+async function analyzeYT(){
+  const url=document.getElementById('ytUrl').value.trim();
+  if(!url){showToast('Paste a YouTube URL first.','⚠️');return;}
+  const vid=extractVid(url);
+  if(!vid){showErr('ytErr','Invalid URL. Use format: https://www.youtube.com/watch?v=XXXXXXXXXXX');return;}
+
+  const btn=document.getElementById('anBtn');
+  btn.disabled=true;btn.textContent='Analyzing...';
+  document.getElementById('ytLoad').classList.add('show');
+  document.getElementById('ytResult').style.display='none';
+  hideErr('ytErr');
+
+  try{
+    const res=await fetch(`${API}/api/youtube?videoId=${vid}`);
+    const d=await res.json();
+    if(!res.ok||d.error){showErr('ytErr',d.error||'Could not fetch video.');throw new Error(d.error);}
+
+    document.getElementById('ytTitle').textContent=d.title||'—';
+    document.getElementById('ytDesc').textContent=(d.description||'').slice(0,140)+((d.description||'').length>140?'...':'');
+    document.getElementById('ytViews').textContent=fmtN(d.views);
+    document.getElementById('ytLikes').textContent=fmtN(d.likes);
+    document.getElementById('ytDur').textContent=fmtDur(d.duration);
+    document.getElementById('ytCh').textContent=d.channel||'—';
+
+    const tw=document.getElementById('ytThumb');
+    tw.innerHTML=d.thumbnail?`<img src="${d.thumbnail}" alt="thumb">`:`<div class="yt-thumb-ph">▶</div>`;
+
+    const clips=makeClips(d.duration);
+    document.getElementById('clipsOut').innerHTML=clips.map(c=>`
+      <div class="clip-tile" onclick="showToast('Clip ${c.start}–${c.end} queued for export','✂️')">
+        <div class="clip-score">${c.score}</div>
+        <div class="clip-time">${c.start} – ${c.end}</div>
+        <div class="clip-lbl">${c.label}</div>
+        <div class="clip-tag">${c.tag}</div>
+      </div>`).join('');
+
+    document.getElementById('ytResult').style.display='block';
+    showToast(`"${d.title.slice(0,30)}..." — ${clips.length} clips detected`,'✂️');
+  }catch(err){
+    if(!document.getElementById('ytErr').classList.contains('show'))
+      showErr('ytErr','Could not fetch video. Check the URL or try another video.');
+  }
+  document.getElementById('ytLoad').classList.remove('show');
+  btn.disabled=false;btn.textContent='Analyze →';
+}
+
+// ═══════════════════════════════════════════════════════
+// RANKING — calls /api/openai with mode=ranking
+// ═══════════════════════════════════════════════════════
+const defaultRk=[
+  {n:1,emo:'🥇',name:'ASUS TUF VG249Q1R',why:'Best IPS value, 165Hz, zero ghosting under $200',score:'9.8'},
+  {n:2,emo:'🥈',name:'AOC 24G2',why:"People's pick — IPS, 144Hz, best-in-class response",score:'9.4'},
+  {n:3,emo:'🥉',name:'LG 24GN600-B',why:'1ms IPS, G-Sync compatible, stunning colour accuracy',score:'9.1'},
+  {n:4,emo:'🎮',name:'MSI Optix G241',why:'Solid TN panel for competitive FPS at budget price',score:'8.7'},
+  {n:5,emo:'💡',name:'ViewSonic XG2405',why:'Budget king for casual gamers with built-in eye care',score:'8.3'},
+];
+const rkCls=['g1','g2','g3','gx','gx','gx'];
+
+function renderRk(items){
+  document.getElementById('rkList').innerHTML=items.map((it,i)=>`
+    <div class="rk-row" onclick="showToast('Scene ${it.n} preview loading...','🎬')">
+      <div class="rk-n ${rkCls[i]||'gx'}">${it.n}</div>
+      <div class="rk-emo">${it.emo||'🔹'}</div>
+      <div class="rk-info"><div class="rk-name">${it.name}</div><div class="rk-why">${it.why}</div></div>
+      <div class="rk-score">${it.score}</div>
+    </div>`).join('');
+}
+renderRk(defaultRk);
+
+async function generateRanking(){
+  const topic=document.getElementById('rkInput').value.trim();
+  if(!topic){showToast('Enter a ranking topic.','⚠️');return;}
+  const btn=document.getElementById('rkBtn');
+  btn.disabled=true;btn.textContent='Ranking...';
+  document.getElementById('rkLoad').classList.add('show');
+  hideErr('rkErr');
+
+  try{
+    const res=await fetch(`${API}/api/openai`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({mode:'ranking',prompt:topic})
+    });
+    const data=await res.json();
+    if(!res.ok||data.error){showErr('rkErr',data.error||'Ranking failed.');throw new Error();}
+    let txt=data.text.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(txt);
+    document.getElementById('rkTitle').textContent=topic;
+    renderRk(parsed);
+    showToast('Ranking generated!','🏆');
+  }catch(e){
+    if(!document.getElementById('rkErr').classList.contains('show'))
+      showErr('rkErr','Could not generate ranking. Make sure the backend is running.');
+  }
+  document.getElementById('rkLoad').classList.remove('show');
+  btn.disabled=false;btn.textContent='Rank It ✦';
+}
+
+// ═══════════════════════════════════════════════════════
+// ELEVENLABS VOICES — calls /api/voices + /api/tts
+// ═══════════════════════════════════════════════════════
+const voiceFallback=[
+  {name:'Rachel',desc:'Calm · American',vid:'21m00Tcm4TlvDq8ikWAM',preview:null},
+  {name:'Drew',desc:'Well-rounded · American',vid:'29vD33N1CtxCmqQRPOHJ',preview:null},
+  {name:'Clyde',desc:'War veteran · American',vid:'2EiwWnXFnvU5JabPnv8n',preview:null},
+  {name:'Paul',desc:'Grounded · American',vid:'5Q0t7uMcjvnagumLfvZi',preview:null},
+  {name:'Domi',desc:'Strong · American',vid:'AZnzlk1XvdvUeBnXmlld',preview:null},
+  {name:'Dave',desc:'Conversational · British',vid:'CYw3kZ02Hs0563khs1Fj',preview:null},
+  {name:'Fin',desc:'Sailor · Irish',vid:'D38z5RcWu1voky8WS1ja',preview:null},
+  {name:'Bella',desc:'Soft · American',vid:'EXAVITQu4vr4xnSDxMaL',preview:null},
+  {name:'Antoni',desc:'Warm · American',vid:'ErXwobaYiN019PkySvjV',preview:null},
+  {name:'Thomas',desc:'Calm · American',vid:'GBv7mTt0atIp3Br8iCZE',preview:null},
+  {name:'Charlie',desc:'Casual · Australian',vid:'IKne3meq5aSn9XLyUdCD',preview:null},
+  {name:'Emily',desc:'Calm · American',vid:'LcfcDJNUP1GQjkzn1xUU',preview:null},
+];
+const emoPal=['🎙','🎤','🦁','📢','💬','🎵','🌊','✨','🔥','⚡','🌙','😄'];
+const bgPal=['#fff3e0','#fce4ec','#e8f5e9','#e3f2fd','#f3e5f5','#fff8e1'];
+let playIdx=null,curAudio=null;
+
+async function loadVoices(){
+  document.getElementById('voicesLoad').classList.add('show');
+  let voices=voiceFallback;
+  try{
+    const r=await fetch(`${API}/api/voices`);
+    if(r.ok){
+      const d=await r.json();
+      if(d.voices&&d.voices.length){
+        voices=d.voices.slice(0,12).map(v=>({
+          name:v.name,
+          desc:(v.labels&&(v.labels.description||v.labels.accent))||'AI Voice',
+          vid:v.voice_id,
+          preview:v.preview_url||null
+        }));
+      }
+    }
+  }catch(e){}
+  document.getElementById('voicesLoad').classList.remove('show');
+  document.getElementById('voicesGrid').innerHTML=voices.map((v,i)=>`
+    <div class="vc" id="vc${i}" onclick="playVoice(${i},'${v.vid}','${v.preview||''}')">
+      <div class="va" style="background:${bgPal[i%bgPal.length]}">${emoPal[i%emoPal.length]}</div>
+      <div class="vi"><div class="vname">${v.name}</div><div class="vstyle">${v.desc}</div></div>
+      <div class="vplay" id="vp${i}">▶</div>
+    </div>`).join('');
+}
+
+async function playVoice(i,vid,preview){
+  if(curAudio){curAudio.pause();curAudio=null;}
+  if(playIdx!==null){
+    const p=document.getElementById('vp'+playIdx);
+    if(p){p.classList.remove('on');p.textContent='▶';}
+    if(playIdx===i){playIdx=null;return;}
+  }
+  const btn=document.getElementById('vp'+i);
+  if(btn){btn.classList.add('on');btn.textContent='⏸';}
+  playIdx=i;
+  const stopPlay=()=>{const b=document.getElementById('vp'+i);if(b){b.classList.remove('on');b.textContent='▶';}if(playIdx===i)playIdx=null;};
+
+  // Try preview URL (direct, no proxy needed)
+  if(preview&&preview.startsWith('http')){
+    try{
+      const audio=new Audio(preview);curAudio=audio;
+      audio.play();audio.onended=stopPlay;
+      showToast('Playing ElevenLabs preview','🎤');return;
+    }catch(e){}
+  }
+
+  // Try TTS via backend proxy
+  if(vid){
+    try{
+      showToast('Generating voice via ElevenLabs...','🎤');
+      const r=await fetch(`${API}/api/tts`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({voiceId:vid,text:"Welcome to Viblo AI — the world's most powerful AI video automation platform."})
+      });
+      if(r.ok){
+        const blob=await r.blob();
+        const url=URL.createObjectURL(blob);
+        const audio=new Audio(url);curAudio=audio;
+        audio.play();audio.onended=()=>{stopPlay();URL.revokeObjectURL(url);};
+        return;
+      }
+    }catch(e){}
+  }
+
+  // Web Speech fallback
+  if('speechSynthesis' in window){
+    const u=new SpeechSynthesisUtterance("Welcome to Viblo AI — the world's most powerful AI video automation platform.");
+    const vs=window.speechSynthesis.getVoices();
+    if(vs.length)u.voice=vs[i%vs.length];
+    u.onend=stopPlay;
+    window.speechSynthesis.speak(u);
+    showToast('Playing browser voice sample','🎤');
+  }else{stopPlay();showToast('Voice unavailable','⚠️');}
+}
+
+// ─── BRAND KIT ───
+function pickSwatch(el,c){document.querySelectorAll('.sw').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');showToast('Brand color: '+c,'🎨');}
+function pickTheme(el,name){document.querySelectorAll('.tchip').forEach(c=>c.classList.remove('on'));el.classList.add('on');showToast(name+' theme applied!','🎨');}
+function setBrand(btn,tab){
+  document.querySelectorAll('.btab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  const tabs={
+    colors:`<div class="swatches">
+      <div class="sw sel" style="background:#e8961e" onclick="pickSwatch(this,'#e8961e')"></div>
+      <div class="sw" style="background:#c94a1a" onclick="pickSwatch(this,'#c94a1a')"></div>
+      <div class="sw" style="background:#3d6b4f" onclick="pickSwatch(this,'#3d6b4f')"></div>
+      <div class="sw" style="background:#1a1209" onclick="pickSwatch(this,'#1a1209')"></div>
+      <div class="sw" style="background:#4f46e5" onclick="pickSwatch(this,'#4f46e5')"></div>
+      <div class="sw" style="background:#be185d" onclick="pickSwatch(this,'#be185d')"></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin:14px 0 10px;font-weight:500;">Theme Presets</div>
+    <div class="theme-chips">
+      <div class="tchip on" onclick="pickTheme(this,'Warm Gold')">Warm Gold</div>
+      <div class="tchip" onclick="pickTheme(this,'Dark Pro')">Dark Pro</div>
+      <div class="tchip" onclick="pickTheme(this,'Neon Cyber')">Neon Cyber</div>
+      <div class="tchip" onclick="pickTheme(this,'Minimal')">Minimal</div>
+    </div>`,
+    fonts:`<div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="vc" onclick="showToast('Playfair Display selected!','✍️')" style="padding:14px 16px;"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--warm);flex:1;">Playfair Display</div><div style="font-size:11px;color:var(--muted);">Luxury · Editorial</div></div>
+      <div class="vc" onclick="showToast('DM Mono selected!','✍️')" style="padding:14px 16px;"><div style="font-family:'DM Mono',monospace;font-size:16px;color:var(--warm);flex:1;">DM Mono</div><div style="font-size:11px;color:var(--muted);">Tech · Data</div></div>
+      <div class="vc" onclick="showToast('DM Sans selected!','✍️')" style="padding:14px 16px;"><div style="font-size:16px;color:var(--warm);flex:1;">DM Sans</div><div style="font-size:11px;color:var(--muted);">Clean · Readable</div></div>
+    </div>`,
+    logos:`<div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="background:var(--cream);border:1.5px dashed var(--border);border-radius:12px;padding:32px;text-align:center;cursor:pointer;" onclick="showToast('Upload dialog opened!','🖼')"><div style="font-size:32px;margin-bottom:8px;">🖼</div><div style="font-size:13px;color:var(--muted);">Click to upload logo<br><span style="font-size:11px;">PNG, SVG — Max 5MB</span></div></div>
+      <button onclick="showToast('Logo applied to all videos!','✦')" style="width:100%;padding:11px;background:var(--warm);color:var(--amber2);border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;">Apply to All Videos</button>
+    </div>`
+  };
+  document.getElementById('brandBody').innerHTML=tabs[tab];
+}
+
+// ─── INIT ───
+loadVoices();
+</script>
+</body>
+</html>
